@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Académie Ingénieur Maintenance</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700;800&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #080b10;
+  --surface: #0e1118;
+  --card: #131720;
+  --card2: #181d2a;
+  --border: #1e2536;
+  --border2: #252d3e;
+  --gold: #f0a020;
+  --gold2: #e08010;
+  --blue: #3b82f6;
+  --blue2: #2563eb;
+  --green: #10b981;
+  --red: #ef4444;
+  --purple: #a855f7;
+  --orange: #f97316;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --muted2: #4a5568;
+  --font: 'JetBrains Mono', monospace;
+  --display: 'Syne', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;min-height:100vh;}
+#header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(8,11,16,0.95);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.header-brand .sub{font-size:9px;color:var(--blue);letter-spacing:3px;text-transform:uppercase;}
+.header-brand .title{font-family:var(--display);font-size:15px;font-weight:800;color:#fff;line-height:1.1;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.xp-chip{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 12px;
+  background:rgba(240,160,32,0.08);
+  border:1px solid rgba(240,160,32,0.2);
+  border-radius:6px;
+  font-size:12px;font-weight:700;color:var(--gold);
+}
+.tutor-btn{
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(59,130,246,0.15);
+  border:1px solid rgba(59,130,246,0.3);
+  cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.tutor-btn:hover{background:rgba(59,130,246,0.3);}
+
+#content{flex:1;padding:16px 16px 100px;max-width:600px;margin:0 auto;width:100%;}
+
+/* ── BOTTOM NAV ── */
+#bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(8,11,16,0.98);
+  backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  display:flex;z-index:100;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:10px 0 8px;gap:3px;
+  cursor:pointer;transition:color .2s;color:var(--muted2);border:none;background:none;
+  font-family:var(--font);
+}
+.nav-item.active{color:var(--blue);}
+.nav-item .nav-icon{font-size:20px;}
+.nav-item .nav-label{font-size:10px;font-weight:500;}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--blue);margin-top:1px;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:14px;
+}
+.card2{background:var(--card2);}
+
+/* ── HERO CARD ── */
+.hero-card{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#080b10 0%,#0f1628 50%,#080b10 100%);
+  border:1px solid var(--border2);
+  border-radius:16px;padding:18px;margin-bottom:14px;
+}
+.hero-glow{
+  position:absolute;top:-60px;right:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,0.08),transparent 70%);
+  pointer-events:none;
+}
+.avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),#1d4ed8);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:17px;font-weight:800;color:#fff;
+  flex-shrink:0;
+}
+.hero-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.hero-name{font-family:var(--display);font-size:17px;font-weight:800;color:#fff;}
+.hero-grade{font-size:11px;margin-top:2px;}
+.hero-streak{font-size:11px;color:var(--gold);margin-top:2px;}
+
+/* ── BARRES ── */
+.xp-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px;}
+.bar-bg{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width 1s ease;}
+
+/* ── STATS GRID ── */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:12px;text-align:center;
+}
+.stat-icon{font-size:20px;margin-bottom:4px;}
+.stat-val{font-family:var(--display);font-size:18px;font-weight:800;line-height:1;}
+.stat-label{font-size:10px;color:var(--muted);margin-top:3px;}
+
+/* ── SECTION TITRE ── */
+.section-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+
+/* ── PHASES ── */
+.phase-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:14px;margin-bottom:10px;
+  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.phase-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.phase-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.phase-card.locked{opacity:.45;cursor:not-allowed;}
+.phase-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.phase-icon-wrap{
+  width:42px;height:42px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.phase-info{flex:1;margin-left:12px;}
+.phase-title{font-family:var(--display);font-size:14px;font-weight:800;color:#fff;}
+.phase-level{font-size:10px;margin-top:2px;}
+.phase-mods{font-size:10px;color:var(--muted);margin-top:1px;}
+.phase-ring{position:relative;flex-shrink:0;}
+
+/* ANNEAU SVG */
+.ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;}
+.ring-label{position:absolute;font-size:10px;font-weight:800;color:#fff;}
+
+/* ── MODULES ── */
+.module-card{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:14px;margin-bottom:10px;
+  cursor:pointer;transition:all .2s;
+}
+.module-card:hover:not(.locked){border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.03);}
+.module-card.locked{opacity:.4;cursor:not-allowed;}
+.module-top{display:flex;align-items:center;justify-content:space-between;}
+.module-left{display:flex;align-items:center;gap:10px;}
+.module-icon-box{font-size:22px;}
+.module-name{font-weight:700;font-size:13px;color:#fff;}
+.module-meta{display:flex;gap:8px;margin-top:3px;font-size:10px;}
+
+/* ── LEÇONS ── */
+.lesson-card{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:14px;margin-bottom:8px;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px;
+}
+.lesson-card:hover{border-color:rgba(59,130,246,0.3);}
+.lesson-icon{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.lesson-title{font-weight:700;font-size:13px;color:#fff;}
+.lesson-meta{display:flex;gap:8px;margin-top:3px;}
+.type-badge{font-size:10px;padding:2px 7px;border-radius:3px;font-weight:700;}
+.xp-badge{font-size:10px;color:var(--gold);}
+.lesson-arrow{margin-left:auto;color:var(--muted2);font-size:18px;flex-shrink:0;}
+.lesson-check{margin-left:auto;color:var(--green);font-weight:700;font-size:14px;}
+
+/* ── CONTENU LEÇON ── */
+.lesson-content{animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.content-intro{
+  background:rgba(59,130,246,0.05);border:1px solid rgba(59,130,246,0.15);
+  border-radius:12px;padding:14px;margin-bottom:14px;
+  font-size:13px;line-height:1.7;color:#c8d4e8;
+}
+.content-section{margin-bottom:14px;}
+.content-section-title{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.content-list{list-style:none;}
+.content-list li{display:flex;gap:8px;font-size:12px;color:#a0b0c8;line-height:1.6;margin-bottom:6px;}
+.content-list li::before{content:'▸';color:var(--blue);flex-shrink:0;margin-top:2px;}
+.content-formula{
+  background:var(--card2);border:1px solid rgba(240,160,32,0.2);
+  border-radius:10px;padding:14px;margin-bottom:14px;
+}
+.formula-label{font-size:10px;color:var(--gold);margin-bottom:8px;}
+.formula-text{
+  text-align:center;padding:12px;
+  background:rgba(0,0,0,0.4);border-radius:8px;
+  font-size:15px;color:var(--green);letter-spacing:1px;
+}
+.content-tip{
+  background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.18);
+  border-radius:10px;padding:12px;margin-bottom:14px;
+  font-size:12px;color:#86efbc;line-height:1.7;
+}
+.content-case{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:10px;padding:14px;margin-bottom:14px;
+}
+.case-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.case-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:6px;}
+.case-text{font-size:12px;color:#8899aa;line-height:1.7;}
+
+/* ── SCHEMA SVG ── */
+.schema-wrap{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:10px;padding:12px;margin-bottom:14px;overflow-x:auto;
+}
+.schema-label{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+
+/* ── QUIZ ── */
+.quiz-wrap{animation:fadeIn .3s ease;}
+.quiz-progress-bar{height:4px;background:rgba(255,255,255,0.06);border-radius:2px;margin-bottom:20px;overflow:hidden;}
+.quiz-progress-fill{height:100%;background:var(--blue);border-radius:2px;transition:width .5s ease;}
+.quiz-q-card{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:14px;padding:18px;margin-bottom:12px;
+}
+.quiz-q-label{font-size:10px;color:var(--blue);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.quiz-q-text{font-size:13px;color:#fff;line-height:1.7;margin-bottom:16px;}
+.quiz-option{
+  width:100%;text-align:left;padding:12px 16px;
+  background:transparent;border:1px solid var(--border2);
+  border-radius:10px;margin-bottom:8px;
+  font-family:var(--font);font-size:12px;color:#a0b0c8;
+  cursor:pointer;transition:all .2s;
+}
+.quiz-option:hover:not(.answered){border-color:var(--blue);color:#fff;background:rgba(59,130,246,0.05);}
+.quiz-option.correct{border-color:var(--green)!important;background:rgba(16,185,129,0.1)!important;color:#86efbc!important;}
+.quiz-option.wrong{border-color:var(--red)!important;background:rgba(239,68,68,0.08)!important;color:#fca5a5!important;}
+.quiz-option.faded{border-color:var(--border);color:var(--muted2);opacity:.5;}
+.quiz-option .opt-letter{color:var(--muted);margin-right:10px;}
+.quiz-explication{
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:10px;padding:12px;margin-bottom:12px;
+  font-size:11px;color:#8899aa;line-height:1.7;
+}
+.quiz-expl-label{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.quiz-result{
+  display:flex;flex-direction:column;align-items:center;
+  padding:24px 16px;animation:fadeIn .4s ease;
+}
+.quiz-result-emoji{font-size:56px;margin-bottom:16px;}
+.quiz-result-title{font-family:var(--display);font-size:22px;font-weight:800;color:#fff;margin-bottom:6px;}
+.quiz-result-score{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.quiz-xp-gain{
+  padding:8px 20px;border-radius:8px;font-size:12px;font-weight:700;
+  background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:var(--green);
+  margin-bottom:20px;
+}
+
+/* ── BOUTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;border-radius:10px;font-family:var(--font);
+  font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;border:none;
+}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue2);}
+.btn-secondary{background:transparent;border:1px solid var(--border2);color:var(--muted);}
+.btn-secondary:hover{background:var(--card2);color:#fff;}
+.btn-success{background:var(--green);color:#fff;}
+.btn-success:hover{opacity:.9;}
+.btn-row{display:flex;gap:10px;margin-top:16px;}
+.btn-full{width:100%;}
+
+/* ── BACK BUTTON ── */
+.back-btn{
+  background:none;border:none;color:var(--muted);
+  font-family:var(--font);font-size:12px;cursor:pointer;
+  margin-bottom:16px;display:flex;align-items:center;gap:6px;
+  transition:color .2s;padding:0;
+}
+.back-btn:hover{color:#fff;}
+
+/* ── PAGE HEADER ── */
+.page-header{margin-bottom:18px;}
+.page-title{font-family:var(--display);font-size:20px;font-weight:800;color:#fff;}
+.page-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* ── BADGES ── */
+.badges-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.badge-card{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:10px;padding:10px;text-align:center;
+  transition:all .2s;
+}
+.badge-card.locked{opacity:.3;}
+.badge-card:not(.locked){border-color:var(--border2);}
+.badge-icon{font-size:24px;margin-bottom:5px;}
+.badge-name{font-size:10px;font-weight:700;color:#fff;line-height:1.2;}
+.badge-desc{font-size:9px;color:var(--muted);margin-top:3px;line-height:1.3;}
+
+/* ── COMPÉTENCES ── */
+.skill-row{margin-bottom:12px;}
+.skill-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;}
+.skill-name{color:#c8d4e8;}
+.skill-pct{color:var(--blue);}
+
+/* ── PROFIL ── */
+.profile-avatar-big{
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),#1d4ed8);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:24px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.profile-header{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.profile-stat{background:var(--card2);border-radius:10px;padding:10px;text-align:center;}
+.profile-stat-val{font-family:var(--display);font-size:16px;font-weight:800;color:#fff;}
+.profile-stat-label{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* ── GRADES ── */
+.grade-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.grade-row:last-child{border:none;}
+.grade-icon{font-size:20px;width:28px;text-align:center;}
+.grade-info{flex:1;}
+.grade-name{font-size:12px;font-weight:700;}
+.grade-xp{font-size:10px;color:var(--muted);margin-top:1px;}
+.grade-check{font-size:14px;color:var(--green);}
+.grade-dot{font-size:14px;color:var(--border2);}
+
+/* ── TUTEUR IA ── */
+.tutor-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.8);
+  backdrop-filter:blur(8px);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center;padding:16px;
+}
+@media(min-width:600px){.tutor-overlay{align-items:center;}}
+.tutor-panel{
+  width:100%;max-width:520px;max-height:82vh;
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
+}
+.tutor-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-bottom:1px solid var(--border);
+}
+.tutor-title{display:flex;align-items:center;gap:10px;}
+.tutor-avatar{width:32px;height:32px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.tutor-name{font-size:13px;font-weight:700;color:#fff;}
+.tutor-status{font-size:10px;color:var(--green);display:flex;align-items:center;gap:4px;margin-top:1px;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.tutor-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;}
+.tutor-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.msg-user{display:flex;justify-content:flex-end;}
+.msg-ai{display:flex;justify-content:flex-start;}
+.msg-bubble{
+  max-width:85%;padding:10px 14px;border-radius:14px;
+  font-size:12px;line-height:1.7;white-space:pre-wrap;
+}
+.msg-bubble.user{background:var(--blue);color:#fff;border-bottom-right-radius:4px;}
+.msg-bubble.ai{background:var(--card2);color:#c8d4e8;border:1px solid var(--border);border-bottom-left-radius:4px;}
+.typing-dots{display:flex;gap:4px;padding:8px 4px;}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce .9s infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+.tutor-input-row{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border);}
+.tutor-input{
+  flex:1;background:var(--card2);border:1px solid var(--border2);
+  border-radius:10px;padding:10px 14px;
+  font-family:var(--font);font-size:12px;color:#fff;
+  outline:none;transition:border-color .2s;
+}
+.tutor-input:focus{border-color:var(--blue);}
+.tutor-input::placeholder{color:var(--muted2);}
+.tutor-send{
+  width:38px;height:38px;border-radius:10px;
+  background:var(--blue);border:none;color:#fff;
+  font-size:16px;cursor:pointer;transition:background .2s;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.tutor-send:hover{background:var(--blue2);}
+.tutor-send:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ── CHART CANVAS ── */
+.chart-wrap{position:relative;height:110px;margin-bottom:4px;}
+
+/* ── AMDEC TABLE ── */
+.amdec-table{width:100%;border-collapse:collapse;font-size:10px;}
+.amdec-table th{
+  background:rgba(0,0,0,0.4);color:var(--muted);
+  padding:6px 8px;text-align:left;border-bottom:1px solid var(--border);
+  font-weight:600;
+}
+.amdec-table td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.amdec-table tr:hover td{background:rgba(255,255,255,0.02);}
+.ipr-badge{padding:2px 6px;border-radius:3px;font-weight:700;font-size:10px;}
+
+/* ── FAB ── */
+.fab{
+  position:fixed;bottom:80px;right:16px;
+  width:46px;height:46px;border-radius:50%;
+  background:var(--blue);border:none;
+  color:#fff;font-size:20px;cursor:pointer;
+  box-shadow:0 4px 20px rgba(59,130,246,0.35);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;z-index:50;
+}
+.fab:hover{background:var(--blue2);transform:scale(1.05);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:380px){
+  .badges-grid{grid-template-columns:repeat(2,1fr);}
+  .stats-grid{gap:7px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HEADER -->
+  <header id="header">
+    <div class="header-brand">
+      <div class="sub">Académie</div>
+      <div class="title">Ingénieur Maintenance</div>
+    </div>
+    <div class="header-right">
+      <div class="xp-chip">⚡ <span id="xp-display">1 600</span></div>
+      <button class="tutor-btn" onclick="ouvrirTuteur()">🤖</button>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <div id="content"></div>
+
+  <!-- FAB TUTEUR -->
+  <button class="fab" id="fab-tutor" onclick="ouvrirTuteur()" style="display:none">🤖</button>
+
+  <!-- NAVIGATION BAS -->
+  <nav id="bottom-nav">
+    <button class="nav-item active" data-nav="tableau" onclick="naviguer('tableau',this)">
+      <span class="nav-icon">⚡</span>
+      <span class="nav-label">Accueil</span>
+      <div class="nav-dot"></div>
+    </button>
+    <button class="nav-item" data-nav="programme" onclick="naviguer('programme',this)">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">Programme</span>
+    </button>
+    <button class="nav-item" data-nav="competences" onclick="naviguer('competences',this)">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Compétences</span>
+    </button>
+    <button class="nav-item" data-nav="profil" onclick="naviguer('profil',this)">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profil</span>
+    </button>
+  </nav>
+</div>
+
+<!-- TUTEUR IA -->
+<div id="tutor-overlay" class="tutor-overlay" style="display:none">
+  <div class="tutor-panel">
+    <div class="tutor-header">
+      <div class="tutor-title">
+        <div class="tutor-avatar">🤖</div>
+        <div>
+          <div class="tutor-name">Tuteur IA</div>
+          <div class="tutor-status"><span class="status-dot"></span>En ligne</div>
+        </div>
+      </div>
+      <button class="tutor-close" onclick="fermerTuteur()">×</button>
+    </div>
+    <div class="tutor-messages" id="tutor-messages"></div>
+    <div class="tutor-input-row">
+      <input class="tutor-input" id="tutor-input" placeholder="Ex: Explique-moi la loi de Weibull..." onkeydown="if(event.key==='Enter')envoyerMessage()">
+      <button class="tutor-send" id="tutor-send" onclick="envoyerMessage()">→</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// DONNÉES
+// ══════════════════════════════════════════════════════════════════
+const ETAT = {
+  xpTotal: 1600,
+  serie: 7,
+  navActive: 'tableau',
+  phaseActive: null,
+  moduleActif: null,
+  pageLecon: 0,
+  leconActive: null,
+  quizActif: null,
+  quizEtape: 0,
+  quizScore: 0,
+  quizRepondu: false,
+  quizSelectionne: null,
+  chartInstance: null,
+};
+
+const GRADES = [
+  {nom:"Technicien Débutant",xp:0,icon:"🔧",couleur:"#6b7280"},
+  {nom:"Technicien Terrain",xp:500,icon:"⚙️",couleur:"#f59e0b"},
+  {nom:"Technicien Confirmé",xp:1500,icon:"🔩",couleur:"#f97316"},
+  {nom:"Spécialiste Maintenance",xp:3000,icon:"🛠️",couleur:"#3b82f6"},
+  {nom:"Ingénieur Méthodes",xp:5500,icon:"📐",couleur:"#8b5cf6"},
+  {nom:"Ingénieur Fiabilité",xp:9000,icon:"🏆",couleur:"#10b981"},
+];
+
+const BADGES = [
+  {nom:"Premiers Pas",desc:"Première leçon terminée",icon:"🎯",ok:true},
+  {nom:"Sans Faute",desc:"100% à un quiz",icon:"🧠",ok:false},
+  {nom:"7 jours",desc:"Série de 7 jours",icon:"🔥",ok:true},
+  {nom:"Expert AMDEC",desc:"Module AMDEC terminé",icon:"🔬",ok:false},
+  {nom:"Phase 1 ✓",desc:"Phase 1 complète",icon:"⭐",ok:false},
+  {nom:"Prêt Airbus",desc:"Tous modules aéro",icon:"✈️",ok:false},
+];
+
+const PHASES = [
+  {
+    id:1,titre:"Fondations Techniques",niveau:"Niveau BTS",couleur:"#f59e0b",icon:"⚡",
+    progression:65,xp:1200,xpTotal:2000,
+    modules:[
+      {id:"m1",titre:"Électrotechnique Avancée",icon:"⚡",duree:"8h",xp:200,progression:100,verrou:false,
+        lecons:[
+          {id:"l1",titre:"Analyse des circuits de puissance",type:"lecon",fait:true,xp:40},
+          {id:"l2",titre:"Variateurs de vitesse (VFD)",type:"lecon",fait:true,xp:40},
+          {id:"l3",titre:"Protection des moteurs",type:"lecon",fait:true,xp:40},
+          {id:"l4",titre:"Norme NF C 15-100",type:"lecon",fait:true,xp:40},
+          {id:"q1",titre:"Quiz du module",type:"quiz",fait:true,xp:40},
+        ]},
+      {id:"m2",titre:"Programmation API & Automatismes",icon:"🤖",duree:"10h",xp:250,progression:60,verrou:false,
+        lecons:[
+          {id:"l1",titre:"Ladder & Grafcet",type:"lecon",fait:true,xp:50},
+          {id:"l2",titre:"Prise en main TIA Portal",type:"simulation",fait:true,xp:50},
+          {id:"l3",titre:"Réseaux Profibus / Profinet",type:"lecon",fait:false,xp:50},
+          {id:"l4",titre:"Supervision SCADA",type:"lecon",fait:false,xp:50},
+          {id:"q1",titre:"Quiz du module",type:"quiz",fait:false,xp:50},
+        ]},
+      {id:"m3",titre:"Systèmes Mécaniques",icon:"⚙️",duree:"9h",xp:220,progression:40,verrou:false,
+        lecons:[
+          {id:"l1",titre:"Cinématique des mécanismes",type:"lecon",fait:true,xp:44},
+          {id:"l2",titre:"Hydraulique industrielle",type:"simulation",fait:false,xp:44},
+          {id:"l3",titre:"Pneumatique",type:"lecon",fait:false,xp:44},
+          {id:"l4",titre:"Tribologie & lubrification",type:"lecon",fait:false,xp:44},
+          {id:"q1",titre:"Quiz du module",type:"quiz",fait:false,xp:44},
+        ]},
+      {id:"m4",titre:"Mathématiques pour l'Ingénierie",icon:"📐",duree:"7h",xp:180,progression:0,verrou:false,
+        lecons:[
+          {id:"l1",titre:"Statistiques & probabilités",type:"lecon",fait:false,xp:36},
+          {id:"l2",titre:"Loi de Weibull",type:"lecon",fait:false,xp:36},
+          {id:"l3",titre:"Analyse de signaux",type:"lecon",fait:false,xp:36},
+          {id:"q1",titre:"Quiz du module",type:"quiz",fait:false,xp:72},
+        ]},
+    ]
+  },
+  {
+    id:2,titre:"Méthodes & Fiabilité",niveau:"Niveau Licence Pro",couleur:"#3b82f6",icon:"🔬",
+    progression:15,xp:400,xpTotal:3000,
+    modules:[
+      {id:"m5",titre:"Analyse AMDEC",icon:"🧩",duree:"8h",xp:300,progression:20,verrou:false,
+        lecons:[
+          {id:"l1",titre:"Fondamentaux de l'AMDEC",type:"lecon",fait:true,xp:60},
+          {id:"l2",titre:"Identification des modes de défaillance",type:"exercice",fait:false,xp:60},
+          {id:"l3",titre:"Calcul de criticité (IPR)",type:"lecon",fait:false,xp:60},
+          {id:"l4",titre:"Plans d'actions préventives",type:"cas",fait:false,xp:60},
+          {id:"q1",titre:"Étude de cas AMDEC",type:"quiz",fait:false,xp:60},
+        ]},
+      {id:"m6",titre:"Maintenance Conditionnelle",icon:"📡",duree:"9h",xp:280,progression:0,verrou:false,
+        lecons:[
+          {id:"l1",titre:"Analyse vibratoire",type:"simulation",fait:false,xp:56},
+          {id:"l2",titre:"Thermographie infrarouge",type:"lecon",fait:false,xp:56},
+          {id:"l3",titre:"Contrôle par ultrasons",type:"lecon",fait:false,xp:56},
+          {id:"l4",titre:"Analyse d'huile",type:"lecon",fait:false,xp:56},
+          {id:"q1",titre:"Mission diagnostic",type:"quiz",fait:false,xp:56},
+        ]},
+      {id:"m7",titre:"Lean Maintenance",icon:"🏭",duree:"7h",xp:240,progression:0,verrou:true,
+        lecons:[
+          {id:"l1",titre:"5S en atelier de maintenance",type:"lecon",fait:false,xp:48},
+          {id:"l2",titre:"VSM cartographie des flux",type:"exercice",fait:false,xp:48},
+          {id:"l3",titre:"Kaizen amélioration rapide",type:"cas",fait:false,xp:48},
+          {id:"q1",titre:"Audit Lean",type:"quiz",fait:false,xp:96},
+        ]},
+      {id:"m8",titre:"Indicateurs & Tableau de bord",icon:"📈",duree:"6h",xp:200,progression:0,verrou:true,
+        lecons:[
+          {id:"l1",titre:"Calcul du TRS / TRG",type:"lecon",fait:false,xp:50},
+          {id:"l2",titre:"Coût de maintenance OPEX",type:"lecon",fait:false,xp:50},
+          {id:"l3",titre:"Tableau de bord Power BI",type:"exercice",fait:false,xp:50},
+          {id:"q1",titre:"Défi conception KPI",type:"quiz",fait:false,xp:50},
+        ]},
+    ]
+  },
+  {
+    id:3,titre:"Ingénierie & Maintenance Prédictive",niveau:"Niveau Ingénieur",couleur:"#10b981",icon:"🚀",
+    progression:0,xp:0,xpTotal:4500,
+    modules:[
+      {id:"m9",titre:"Stratégie RCM",icon:"🎯",duree:"12h",xp:500,progression:0,verrou:true,
+        lecons:[
+          {id:"l1",titre:"Principes RCM (Moubray)",type:"lecon",fait:false,xp:100},
+          {id:"l2",titre:"Analyse de criticité",type:"exercice",fait:false,xp:100},
+          {id:"l3",titre:"Sélection des tâches",type:"cas",fait:false,xp:100},
+          {id:"q1",titre:"Cas RCM : GSE Airbus",type:"quiz",fait:false,xp:200},
+        ]},
+      {id:"m10",titre:"Industrie 4.0 & IIoT",icon:"🌐",duree:"10h",xp:400,progression:0,verrou:true,
+        lecons:[
+          {id:"l1",titre:"Capteurs IIoT industriels",type:"simulation",fait:false,xp:80},
+          {id:"l2",titre:"Jumeaux numériques",type:"lecon",fait:false,xp:80},
+          {id:"l3",titre:"Python pour maintenance",type:"exercice",fait:false,xp:80},
+          {id:"l4",titre:"Modèles ML prédictifs",type:"lecon",fait:false,xp:80},
+          {id:"q1",titre:"Mission prédictive",type:"quiz",fait:false,xp:80},
+        ]},
+    ]
+  },
+  {
+    id:4,titre:"Certifications Professionnelles",niveau:"Niveau Expert",couleur:"#a855f7",icon:"🏆",
+    progression:0,xp:0,xpTotal:2000,
+    modules:[
+      {id:"m11",titre:"Préparation CMRP",icon:"🏅",duree:"20h",xp:600,progression:0,verrou:true,
+        lecons:[
+          {id:"l1",titre:"Fiabilité des équipements",type:"lecon",fait:false,xp:150},
+          {id:"l2",titre:"Gestion du travail",type:"lecon",fait:false,xp:150},
+          {id:"l3",titre:"Examen blanc n°1",type:"quiz",fait:false,xp:150},
+          {id:"l4",titre:"Examen blanc n°2",type:"quiz",fait:false,xp:150},
+        ]},
+      {id:"m12",titre:"Lean Six Sigma Green Belt",icon:"♻️",duree:"16h",xp:500,progression:0,verrou:true,
+        lecons:[
+          {id:"l1",titre:"Méthodologie DMAIC",type:"lecon",fait:false,xp:100},
+          {id:"l2",titre:"Maîtrise statistique",type:"exercice",fait:false,xp:100},
+          {id:"l3",titre:"Simulation de projet",type:"cas",fait:false,xp:150},
+          {id:"q1",titre:"Examen Green Belt",type:"quiz",fait:false,xp:150},
+        ]},
+    ]
+  },
+];
+
+const QUIZ = {
+  m1:{titre:"Quiz — Électrotechnique Avancée",questions:[
+    {q:"Quel est le rôle d'un variateur de fréquence (VFD) sur un moteur industriel ?",
+     opts:["Augmenter la tension d'alimentation","Contrôler la vitesse en faisant varier la fréquence","Protéger contre les courts-circuits","Mesurer la consommation électrique"],
+     correct:1,expl:"Le VFD contrôle la vitesse des moteurs AC en faisant varier la fréquence et la tension, permettant des économies d'énergie et un contrôle précis de la vitesse."},
+    {q:"Dans un réseau triphasé, quelle est la relation entre tension de ligne (UL) et tension simple (Uφ) ?",
+     opts:["UL = Uφ","UL = Uφ × √2","UL = Uφ × √3","UL = Uφ / √3"],
+     correct:2,expl:"En triphasé, la tension de ligne vaut √3 fois la tension simple (UL ≈ 1,732 × Uφ). Fondamental pour tout calcul sur moteur ou transformateur."},
+    {q:"Quel dispositif protège spécifiquement contre les défauts d'isolement et l'électrocution ?",
+     opts:["Disjoncteur magnétothermique","Fusible","Interrupteur différentiel (DDR)","Contacteur"],
+     correct:2,expl:"Le DDR détecte toute différence de courant entre phase et neutre, signalant un défaut d'isolement ou un contact accidentel avec une partie sous tension."},
+    {q:"Moteur 30 kW, rendement 92%. Quelle est la puissance électrique absorbée ?",
+     opts:["27,6 kW","30 kW","32,6 kW","35 kW"],
+     correct:2,expl:"P_absorbée = P_mécanique / η = 30 / 0,92 = 32,6 kW. Les 2,6 kW supplémentaires sont dissipés en chaleur dans les enroulements du moteur."},
+    {q:"IP55 sur une armoire électrique (NF C 15-100) signifie :",
+     opts:["Tension max 55V","Protégé contre la poussière ET les jets d'eau","Niveau de sécurité grade 5","Capacité 55 ampères"],
+     correct:1,expl:"IP55 : chiffre 5 = protection totale contre la poussière. Chiffre 5 = protection contre les jets d'eau de toute direction. Indispensable en milieu industriel."},
+  ]},
+  m5:{titre:"Quiz — Analyse AMDEC",questions:[
+    {q:"Que signifie l'acronyme AMDEC ?",
+     opts:["Analyse des Modes de Défaillances, de leurs Effets et de leur Criticité","Audit des Méthodes De l'Entreprise et de ses Coûts","Analyse des Machines De l'Entreprise par Classification","Aucune de ces réponses"],
+     correct:0,expl:"L'AMDEC (Analyse des Modes de Défaillances, Effets et Criticité) est un outil préventif qui identifie et priorise les risques de défaillance pour orienter les plans de maintenance."},
+    {q:"L'indice de criticité IPR est calculé par la formule :",
+     opts:["IPR = G + O + D","IPR = G × O × D","IPR = G × O / D","IPR = (G + O) × D"],
+     correct:1,expl:"IPR = Gravité × Occurrence × Détection. Un IPR > 100 indique une priorité HAUTE nécessitant une action corrective immédiate ou préventive planifiée."},
+    {q:"Quelle défaillance est la plus critique sur une pompe hydraulique ?",
+     opts:["Fuite légère joint (G=3, O=6, D=2) → IPR=36","Grippage rotor (G=9, O=3, D=6) → IPR=162","Bruit roulements (G=5, O=4, D=3) → IPR=60","Variation débit (G=4, O=5, D=4) → IPR=80"],
+     correct:1,expl:"Le grippage du rotor a l'IPR le plus élevé (162). Même avec une occurrence faible, la gravité maximale (9) et la détection difficile (6) en font la priorité absolue."},
+  ]},
+};
+
+const LECONS_CONTENU = {
+  "m1-l1":{titre:"Analyse des circuits de puissance",blocs:[
+    {type:"intro",texte:"L'analyse des circuits de puissance est la base de la maintenance électrique industrielle. En tant que technicien expérimenté, vous maîtrisez déjà les circuits de base — nous allons ici approfondir les méthodes d'analyse utilisées par les ingénieurs méthodes pour diagnostiquer et optimiser les installations."},
+    {type:"schema",id:"moteur"},
+    {type:"section",titre:"Méthodes d'analyse clés",items:["Lois de Kirchhoff appliquées aux réseaux triphasés","Analyse du facteur de puissance et stratégies de compensation","Mesure et correction du taux de distorsion harmonique (THD)","Méthodologie d'audit énergétique sur machines tournantes"]},
+    {type:"formule",label:"Puissance active triphasée",formule:"P = √3 × UL × IL × cos φ"},
+    {type:"formule",label:"Puissance réactive",formule:"Q = √3 × UL × IL × sin φ"},
+    {type:"astuce",texte:"💡 Astuce terrain : Pour diagnostiquer un problème moteur, mesurez toujours le facteur de puissance en premier. Un FP < 0,85 signale souvent une dégradation du condensateur ou un problème d'enroulement."},
+    {type:"cas",titre:"Cas réel : Défaillance moteur GSE Airbus Toulouse",texte:"Un équipement de soutien au sol (GSE) présentait des arrêts intermittents. L'analyse révèle un taux de distorsion harmonique > 15 % causé par des VFDs voisins. Solution : réactances de ligne installées sur tous les VFDs → réduction des arrêts non planifiés de 78 %."},
+  ]},
+  "m5-l1":{titre:"Fondamentaux de l'AMDEC",blocs:[
+    {type:"intro",texte:"L'AMDEC est L'OUTIL de l'ingénieur méthodes. Vous l'utiliserez quotidiennement pour prioriser les interventions et justifier vos stratégies de maintenance. Avec votre expérience terrain, vous avez déjà l'intuition — l'AMDEC va la formaliser et la rendre communicable à votre direction."},
+    {type:"section",titre:"Les 5 étapes de l'AMDEC",items:["1. Définir le périmètre et les limites du système analysé","2. Identifier tous les composants fonctionnels","3. Lister tous les modes de défaillance par composant","4. Évaluer les effets et causes de chaque défaillance","5. Calculer l'IPR et définir les actions préventives"]},
+    {type:"formule",label:"Indice de Priorité de Risque",formule:"IPR = G × O × D    (Gravité × Occurrence × Détection)"},
+    {type:"schema",id:"amdec"},
+    {type:"astuce",texte:"💡 Règle de décision : IPR > 100 → Priorité HAUTE, action immédiate. IPR 50-100 → MOYEN, planifier. IPR < 50 → FAIBLE, surveiller."},
+    {type:"cas",titre:"Cas réel : AMDEC Centre CNC",texte:"Le système de lubrification d'un centre CNC avait un IPR = 168 (G=8, O=7, D=3). Cette analyse a justifié l'installation de capteurs de surveillance continue, réduisant les pannes broche de 65 % et économisant 3 arrêts de production par trimestre."},
+  ]},
+  "m2-l2":{titre:"Prise en main TIA Portal",blocs:[
+    {type:"intro",texte:"TIA Portal (Totally Integrated Automation Portal) est l'environnement de programmation Siemens pour les automates S7. Largement utilisé dans l'industrie aéronautique et chez vos clients actuels, il regroupe programmation, supervision et paramétrage variateurs dans un seul environnement."},
+    {type:"section",titre:"Composants de TIA Portal",items:["STEP 7 Professional : programmation automates S7-1200, S7-1500","WinCC : supervision SCADA et IHM","SINAMICS : paramétrage variateurs de vitesse","SIRIUS : gestion démarreurs et protection moteurs"]},
+    {type:"formule",label:"Structure d'un programme S7",formule:"OB1 (cycle principal) → FC / FB (fonctions) → DB (données)"},
+    {type:"astuce",texte:"💡 TIA Portal est téléchargeable en version Trial (21 jours) sur le site Siemens. Des licences académiques existent pour les alternants — à négocier avec votre employeur Fives Maintenance."},
+    {type:"cas",titre:"Application : Diagnostic défaut convoyeur Airbus",texte:"Un convoyeur s'arrête de façon aléatoire. Avec TIA Portal en mode en ligne, l'accès aux variables en temps réel révèle que le bit 'Défaut_Sécurité_Vitesse' se met à 1 périodiquement — cause : codeur incrémental défaillant. Remplacement effectué en 45 minutes."},
+  ]},
+};
+
+// ══════════════════════════════════════════════════════════════════
+// UTILITAIRES
+// ══════════════════════════════════════════════════════════════════
+function fmt(n){return n.toLocaleString('fr-FR');}
+
+function gradeActuel(){
+  return GRADES.filter(g=>g.xp<=ETAT.xpTotal).pop();
+}
+function prochainGrade(){
+  return GRADES.find(g=>g.xp>ETAT.xpTotal);
+}
+
+function anneau(val,taille,couleur,labelId){
+  const r=taille/2-5,circ=2*Math.PI*r,dash=(val/100)*circ;
+  return `<svg width="${taille}" height="${taille}" style="transform:rotate(-90deg)">
+    <circle cx="${taille/2}" cy="${taille/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="5"/>
+    <circle cx="${taille/2}" cy="${taille/2}" r="${r}" fill="none" stroke="${couleur}" stroke-width="5"
+      stroke-dasharray="${dash} ${circ}" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${couleur}80)"/>
+  </svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+    <span style="font-size:11px;font-weight:800;color:#fff;font-family:var(--font)">${val}%</span></div>`;
+}
+
+function barreXP(actuel,total,couleur){
+  const pct=Math.min(100,Math.round(actuel/total*100));
+  return `<div class="xp-label"><span>${fmt(actuel)} XP</span><span>${fmt(total)} XP</span></div>
+  <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${couleur};box-shadow:0 0 8px ${couleur}50"></div></div>`;
+}
+
+function typeInfo(type){
+  const map={
+    lecon:{label:"Cours",couleur:"#3b82f6",icon:"📖"},
+    quiz:{label:"Quiz",couleur:"#f59e0b",icon:"❓"},
+    simulation:{label:"Simulation",couleur:"#10b981",icon:"🔧"},
+    exercice:{label:"Exercice",couleur:"#a855f7",icon:"✏️"},
+    cas:{label:"Étude de cas",couleur:"#f97316",icon:"📋"},
+  };
+  return map[type]||{label:type,couleur:"#6b7280",icon:"📄"};
+}
+
+function schemaMoteur(){
+  return `<svg viewBox="0 0 400 185" style="width:100%;max-width:460px;display:block;margin:0 auto">
+    <defs>
+      <linearGradient id="mGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#0f2040"/>
+      </linearGradient>
+    </defs>
+    <!-- Source -->
+    <rect x="8" y="62" width="46" height="62" rx="4" fill="#1a2744" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="31" y="90" text-anchor="middle" fill="#3b82f6" font-size="9" font-family="monospace">3Φ</text>
+    <text x="31" y="104" text-anchor="middle" fill="#3b82f6" font-size="8" font-family="monospace">400V</text>
+    <!-- Fils -->
+    ${[[70,75,'#ef4444','L1'],[70,93,'#f59e0b','L2'],[70,111,'#3b82f6','L3']].map(([x,y,c,l])=>`
+    <line x1="${x}" y1="${y}" x2="100" y2="${y}" stroke="${c}" stroke-width="2"/>
+    <text x="85" y="${y-4}" fill="${c}" font-size="8" font-family="monospace">${l}</text>`).join('')}
+    <!-- Disjoncteur -->
+    <rect x="100" y="55" width="32" height="76" rx="3" fill="#1a2744" stroke="#6b7280" stroke-width="1.5"/>
+    <text x="116" y="96" text-anchor="middle" fill="#9ca3af" font-size="8" font-family="monospace">DDR</text>
+    <!-- Contacteur -->
+    <rect x="146" y="55" width="32" height="76" rx="3" fill="#1a2744" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="162" y="92" text-anchor="middle" fill="#f59e0b" font-size="7" font-family="monospace">KM1</text>
+    <text x="162" y="103" text-anchor="middle" fill="#6b7280" font-size="6" font-family="monospace">Contact</text>
+    <!-- VFD -->
+    <rect x="194" y="50" width="52" height="86" rx="4" fill="#0f2040" stroke="#10b981" stroke-width="1.5"/>
+    <text x="220" y="88" text-anchor="middle" fill="#10b981" font-size="9" font-family="monospace">VFD</text>
+    <text x="220" y="101" text-anchor="middle" fill="#6b7280" font-size="7" font-family="monospace">0→400V</text>
+    <text x="220" y="113" text-anchor="middle" fill="#6b7280" font-size="7" font-family="monospace">0→50Hz</text>
+    <!-- Moteur -->
+    <ellipse cx="316" cy="93" rx="38" ry="38" fill="url(#mGrad)" stroke="#3b82f6" stroke-width="2"/>
+    <ellipse cx="316" cy="93" rx="24" ry="24" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4,2"/>
+    <text x="316" y="90" text-anchor="middle" fill="#60a5fa" font-size="14" font-family="monospace" font-weight="bold">M</text>
+    <text x="316" y="104" text-anchor="middle" fill="#6b7280" font-size="7" font-family="monospace">30kW</text>
+    <!-- Arbre -->
+    <line x1="354" y1="93" x2="382" y2="93" stroke="#6b7280" stroke-width="4"/>
+    <circle cx="382" cy="93" r="5" fill="#374151" stroke="#6b7280" stroke-width="1.5"/>
+    <!-- Liaisons -->
+    ${[[132,75,'#ef4444'],[132,93,'#f59e0b'],[132,111,'#3b82f6']].map(([x,y,c])=>`<line x1="${x}" y1="${y}" x2="146" y2="${y}" stroke="${c}" stroke-width="2"/>`).join('')}
+    ${[[178,75,'#ef4444'],[178,93,'#f59e0b'],[178,111,'#3b82f6']].map(([x,y,c])=>`<line x1="${x}" y1="${y}" x2="194" y2="${y}" stroke="${c}" stroke-width="2"/>`).join('')}
+    ${[[246,78,'#10b981'],[246,93,'#10b981'],[246,108,'#10b981']].map(([x,y,c])=>`<line x1="${x}" y1="${y}" x2="280" y2="${y}" stroke="${c}" stroke-width="2"/>`).join('')}
+    <!-- Labels -->
+    ${[
+      [31,175,'Source 3Φ'],[116,175,'Disjoncteur'],[162,175,'Contacteur'],
+      [220,175,'Variateur'],[316,175,'Moteur']
+    ].map(([x,y,t])=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#4b5563" font-size="8" font-family="monospace">${t}</text>`).join('')}
+    <text x="200" y="16" text-anchor="middle" fill="#374151" font-size="8" font-family="monospace">SCHÉMA CIRCUIT MOTEUR TRIPHASÉ</text>
+  </svg>`;
+}
+
+function schemaAMDEC(){
+  const lignes=[
+    {c:"Roulement broche",m:"Usure / Fatigue",e:"Vibrations → arrêt",G:8,O:6,D:3,ipr:144,p:"HAUTE"},
+    {c:"Pompe lubrification",m:"Colmatage filtre",e:"Grippage broche",G:9,O:4,D:5,ipr:180,p:"CRITIQUE"},
+    {c:"Vanne refroidissement",m:"Fuite joint",e:"Dérive thermique",G:6,O:5,D:2,ipr:60,p:"MOYENNE"},
+    {c:"Courroie transmission",m:"Rupture",e:"Arrêt production",G:7,O:3,D:4,ipr:84,p:"MOYENNE"},
+  ];
+  const coulP={CRITIQUE:"#ef4444",HAUTE:"#f59e0b",MOYENNE:"#3b82f6"};
+  return `<table class="amdec-table"><thead><tr>
+    <th>Composant</th><th>Mode</th><th>Effet</th><th>G</th><th>O</th><th>D</th><th>IPR</th><th>Priorité</th>
+  </tr></thead><tbody>${lignes.map(l=>`<tr>
+    <td style="color:#c8d4e8">${l.c}</td>
+    <td style="color:#f59e0b">${l.m}</td>
+    <td style="color:#8899aa">${l.e}</td>
+    <td style="color:${l.G>=8?'#ef4444':'#f59e0b'};font-weight:700;text-align:center">${l.G}</td>
+    <td style="color:#3b82f6;font-weight:700;text-align:center">${l.O}</td>
+    <td style="color:#10b981;font-weight:700;text-align:center">${l.D}</td>
+    <td style="color:${l.ipr>=150?'#ef4444':l.ipr>=80?'#f59e0b':'#10b981'};font-weight:800;font-size:13px;text-align:center">${l.ipr}</td>
+    <td style="text-align:center"><span class="ipr-badge" style="background:${coulP[l.p]}22;color:${coulP[l.p]}">${l.p}</span></td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// VUES
+// ══════════════════════════════════════════════════════════════════
+function renderTableauBord(){
+  const g=gradeActuel(), ng=prochainGrade();
+  const xpDansGrade=ETAT.xpTotal-g.xp;
+  const xpPourNext=(ng?ng.xp:ETAT.xpTotal)-g.xp;
+
+  return `
+  <div class="hero-card">
+    <div class="hero-glow"></div>
+    <div class="hero-top">
+      <div class="avatar">DD</div>
+      <div>
+        <div class="hero-name">Dimitri Dalin</div>
+        <div class="hero-grade" style="color:${g.couleur}">${g.icon} ${g.nom}</div>
+        <div class="hero-streak">🔥 Série de ${ETAT.serie} jours</div>
+      </div>
+    </div>
+    <div class="xp-label">
+      <span>XP vers : ${ng?ng.nom:'Maximum atteint'}</span>
+      <span style="color:var(--blue)">${fmt(ETAT.xpTotal)} / ${ng?fmt(ng.xp):'—'}</span>
+    </div>
+    ${barreXP(xpDansGrade,xpPourNext,'#3b82f6')}
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-val" style="color:var(--gold)">${fmt(ETAT.xpTotal)}</div><div class="stat-label">XP Total</div></div>
+    <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-val" style="color:#ef4444">${ETAT.serie}j</div><div class="stat-label">Série</div></div>
+    <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-val" style="color:var(--green)">4/22</div><div class="stat-label">Modules</div></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">XP cette semaine</div>
+    <div class="chart-wrap"><canvas id="chartSemaine"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Progression par phase</div>
+    ${PHASES.map(p=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+        <span style="color:#c8d4e8">${p.icon} ${p.titre}</span>
+        <span style="color:${p.couleur}">${p.progression}%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${p.progression}%;background:${p.couleur}"></div></div>
+    </div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div class="section-label">Badges obtenus</div>
+    <div class="badges-grid">
+      ${BADGES.map(b=>`
+      <div class="badge-card${b.ok?'':' locked'}">
+        <div class="badge-icon">${b.icon}</div>
+        <div class="badge-name">${b.nom}</div>
+        <div class="badge-desc">${b.desc}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <button onclick="ouvrirTuteur()" style="
+    width:100%;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);
+    border-radius:14px;padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;
+    transition:all .2s;margin-top:4px;
+  " onmouseover="this.style.borderColor='rgba(59,130,246,0.4)'" onmouseout="this.style.borderColor='rgba(59,130,246,0.2)'">
+    <div style="width:40px;height:40px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🤖</div>
+    <div style="text-align:left">
+      <div style="font-family:var(--display);font-size:14px;font-weight:800;color:#fff">Tuteur IA</div>
+      <div style="font-size:11px;color:var(--blue);margin-top:2px">Posez vos questions sur l'AMDEC, le RCM, les variateurs...</div>
+    </div>
+    <span style="margin-left:auto;color:var(--blue);font-size:20px">›</span>
+  </button>`;
+}
+
+function renderProgramme(){
+  return `
+  <div class="page-header">
+    <div class="page-title">Programme de formation</div>
+    <div class="page-sub">4 phases · 22 modules · ~150 heures</div>
+  </div>
+  ${PHASES.map((p,i)=>{
+    const deb=i===0||PHASES[i-1].progression>=50;
+    return `
+    <div class="phase-card${deb?'':' locked'}" onclick="${deb?`ouvrirPhase(${p.id})`:'void(0)'}" style="border-color:${p.progression>0?p.couleur+'30':'var(--border)'}">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${p.couleur};border-radius:16px 16px 0 0"></div>
+      <div class="phase-top">
+        <div class="phase-icon-wrap" style="background:${p.couleur}12">${deb?p.icon:'🔒'}</div>
+        <div class="phase-info">
+          <div class="phase-title">${p.titre}</div>
+          <div class="phase-level" style="color:${p.couleur}">${p.niveau}</div>
+          <div class="phase-mods">${p.modules.length} modules</div>
+        </div>
+        <div class="ring-wrap" style="width:46px;height:46px">
+          ${anneau(p.progression,46,p.couleur)}
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:6px">
+        <span>${fmt(p.xp)} XP gagnés</span><span>Objectif : ${fmt(p.xpTotal)} XP</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${p.progression}%;background:${p.couleur}"></div></div>
+    </div>`;
+  }).join('')}`;
+}
+
+function renderPhase(phaseId){
+  const p=PHASES.find(x=>x.id===phaseId);
+  if(!p)return '';
+  return `
+  <button class="back-btn" onclick="naviguerProgramme()">← Programme</button>
+  <div style="background:${p.couleur}08;border:1px solid ${p.couleur}25;border-radius:14px;padding:14px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span style="font-size:24px">${p.icon}</span>
+      <div>
+        <div style="font-family:var(--display);font-size:16px;font-weight:800;color:#fff">${p.titre}</div>
+        <div style="font-size:11px;color:${p.couleur};margin-top:2px">${p.niveau}</div>
+      </div>
+    </div>
+    ${barreXP(p.xp,p.xpTotal,p.couleur)}
+  </div>
+  ${p.modules.map(m=>`
+  <div class="module-card${m.verrou?' locked':''}" onclick="${!m.verrou?`ouvrirModule(${p.id},'${m.id}')`:''}" >
+    <div class="module-top">
+      <div class="module-left">
+        <div class="module-icon-box">${m.verrou?'🔒':m.icon}</div>
+        <div>
+          <div class="module-name">${m.titre}</div>
+          <div class="module-meta">
+            <span style="color:var(--muted)">${m.duree}</span>
+            <span style="color:var(--gold)">+${m.xp} XP</span>
+            <span style="color:var(--muted)">${m.lecons.length} leçons</span>
+          </div>
+        </div>
+      </div>
+      <div class="ring-wrap" style="width:42px;height:42px">${anneau(m.progression,42,p.couleur)}</div>
+    </div>
+    ${!m.verrou?`<div style="margin-top:10px" class="bar-bg"><div class="bar-fill" style="width:${m.progression}%;background:${p.couleur}"></div></div>`:''}
+  </div>`).join('')}`;
+}
+
+function renderModule(phaseId,moduleId){
+  const p=PHASES.find(x=>x.id===phaseId);
+  const m=p?.modules.find(x=>x.id===moduleId);
+  if(!p||!m)return '';
+  return `
+  <button class="back-btn" onclick="ouvrirPhase(${p.id})">← ${p.titre}</button>
+  <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px">
+    <span style="font-size:28px">${m.icon}</span>
+    <div style="flex:1">
+      <div style="font-family:var(--display);font-size:17px;font-weight:800;color:#fff">${m.titre}</div>
+      <div style="display:flex;gap:10px;margin-top:4px;font-size:11px">
+        <span style="color:var(--muted)">${m.duree}</span>
+        <span style="color:var(--gold)">+${m.xp} XP</span>
+        <span style="color:${m.progression===100?'var(--green)':'var(--muted)'}">${m.progression}% terminé</span>
+      </div>
+    </div>
+  </div>
+  <div class="bar-bg" style="margin-bottom:14px"><div class="bar-fill" style="width:${m.progression}%;background:${p.couleur}"></div></div>
+  ${m.lecons.map(l=>{
+    const ti=typeInfo(l.type);
+    return `
+    <div class="lesson-card" onclick="ouvrirLecon(${p.id},'${m.id}','${l.id}','${l.type}')">
+      <div class="lesson-icon" style="background:${l.fait?'rgba(16,185,129,0.1)':ti.couleur+'14'}">${l.fait?'✓':ti.icon}</div>
+      <div style="flex:1">
+        <div class="lesson-title" style="color:${l.fait?'var(--muted)':'#fff'}">${l.titre}</div>
+        <div class="lesson-meta">
+          <span class="type-badge" style="background:${ti.couleur}18;color:${ti.couleur}">${ti.label}</span>
+          <span class="xp-badge">+${l.xp} XP</span>
+        </div>
+      </div>
+      ${l.fait?'<div class="lesson-check">✓</div>':'<div class="lesson-arrow">›</div>'}
+    </div>`;
+  }).join('')}
+  <button class="fab" onclick="ouvrirTuteur()" style="display:flex">🤖</button>`;
+}
+
+function renderLecon(phaseId,moduleId,leconId){
+  const p=PHASES.find(x=>x.id===phaseId);
+  const m=p?.modules.find(x=>x.id===moduleId);
+  const l=m?.lecons.find(x=>x.id===leconId);
+  if(!l)return '';
+  const cle=`${moduleId}-${leconId}`;
+  const contenu=LECONS_CONTENU[cle]||{
+    titre:l.titre,
+    blocs:[
+      {type:"intro",texte:`Cette leçon couvre "${l.titre}". Le contenu complet est en cours de développement. Utilisez le Tuteur IA pour poser vos questions sur ce sujet dès maintenant.`},
+      {type:"astuce",texte:"💡 Posez vos questions au Tuteur IA (bouton 🤖) — il connaît tous les sujets de votre formation et s'adapte à votre profil Airbus."},
+      {type:"section",titre:"Points clés à retenir",items:["Consultez la documentation technique de référence","Pratiquez sur votre équipement actuel (Fives / Airbus)","Posez vos questions au Tuteur IA"]},
+    ]
+  };
+  const blocs=contenu.blocs;
+  const pp=ETAT.pageLecon;
+  const parPage=2;
+  const totalPages=Math.ceil(blocs.length/parPage);
+  const visibles=blocs.slice(pp*parPage,(pp+1)*parPage);
+
+  const renderBloc=(b,i)=>{
+    switch(b.type){
+      case"intro":return`<div class="content-intro">${b.texte}</div>`;
+      case"schema":return`<div class="schema-wrap"><div class="schema-label">// Schéma technique interactif</div>${b.id==='moteur'?schemaMoteur():schemaAMDEC()}</div>`;
+      case"section":return`<div class="content-section"><div class="content-section-title">${b.titre}</div><ul class="content-list">${b.items.map(it=>`<li>${it}</li>`).join('')}</ul></div>`;
+      case"formule":return`<div class="content-formula"><div class="formula-label">${b.label}</div><div class="formula-text">${b.formule}</div></div>`;
+      case"astuce":return`<div class="content-tip">${b.texte}</div>`;
+      case"cas":return`<div class="content-case"><div class="case-label">📋 Cas réel</div><div class="case-title">${b.titre}</div><div class="case-text">${b.texte}</div></div>`;
+      default:return'';
+    }
+  };
+
+  return `
+  <div class="lesson-content">
+    <button class="back-btn" onclick="ouvrirModule(${phaseId},'${moduleId}')">← Retour au module</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-family:var(--display);font-size:17px;font-weight:800;color:#fff;flex:1;padding-right:12px">${contenu.titre}</div>
+      <span style="font-size:11px;color:var(--muted);flex-shrink:0">Page ${pp+1}/${totalPages}</span>
+    </div>
+    ${visibles.map((b,i)=>renderBloc(b,i)).join('')}
+    <div class="btn-row">
+      ${pp>0?`<button class="btn btn-secondary" onclick="pageLecon(-1)">← Précédent</button>`:''}
+      ${pp<totalPages-1
+        ?`<button class="btn btn-primary btn-full" onclick="pageLecon(1)">Suivant →</button>`
+        :`<button class="btn btn-success btn-full" onclick="terminerLecon(${phaseId},'${moduleId}','${leconId}',${l.xp})">✓ Leçon terminée</button>`
+      }
+    </div>
+  </div>
+  <button class="fab" onclick="ouvrirTuteur()" style="display:flex">🤖</button>`;
+}
+
+function renderQuiz(phaseId,moduleId,quizData){
+  const q=quizData.questions[ETAT.quizEtape];
+  const total=quizData.questions.length;
+  const pct=(ETAT.quizEtape/total)*100;
+  const lettres=['A','B','C','D','E'];
+
+  return `
+  <div class="quiz-wrap">
+    <button class="back-btn" onclick="ouvrirModule(${phaseId},'${moduleId}')">← Retour au module</button>
+    <div style="font-family:var(--display);font-size:16px;font-weight:800;color:#fff;margin-bottom:14px">${quizData.titre}</div>
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+    <div class="quiz-q-card">
+      <div class="quiz-q-label">Question ${ETAT.quizEtape+1} / ${total}</div>
+      <div class="quiz-q-text">${q.q}</div>
+      ${q.opts.map((opt,i)=>{
+        let cls='quiz-option';
+        if(ETAT.quizRepondu){
+          if(i===q.correct)cls+=' correct';
+          else if(i===ETAT.quizSelectionne&&i!==q.correct)cls+=' wrong';
+          else cls+=' faded';
+        }
+        return `<button class="${cls}${ETAT.quizRepondu?' answered':''}" onclick="repondreQuiz(${i},${q.correct})">
+          <span class="opt-letter">${lettres[i]}.</span>${opt}
+        </button>`;
+      }).join('')}
+    </div>
+    ${ETAT.quizRepondu?`
+    <div class="quiz-explication">
+      <div class="quiz-expl-label">Explication</div>
+      ${q.expl}
+    </div>
+    <button class="btn btn-primary btn-full" onclick="quizSuivant(${phaseId},'${moduleId}',${total})">
+      ${ETAT.quizEtape+1>=total?'Voir les résultats':'Question suivante →'}
+    </button>`:''}
+  </div>`;
+}
+
+function renderResultatQuiz(phaseId,moduleId,score,total){
+  const pct=Math.round(score/total*100);
+  const emoji=pct>=80?'🏆':pct>=60?'✅':'📚';
+  const g=GRADES.find(g=>g.nom==='Ingénieur Méthodes');
+  return `
+  <div class="quiz-result">
+    <div class="quiz-result-emoji">${emoji}</div>
+    <div class="quiz-result-title">Quiz terminé !</div>
+    <div class="quiz-result-score">${score} / ${total} bonnes réponses — ${pct}%</div>
+    <div style="position:relative;margin:8px 0 16px">
+      <svg width="100" height="100" style="transform:rotate(-90deg)">
+        <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+        <circle cx="50" cy="50" r="44" fill="none"
+          stroke="${pct>=80?'#10b981':pct>=60?'#f59e0b':'#ef4444'}"
+          stroke-width="8" stroke-dasharray="${pct*2.765} 276.5" stroke-linecap="round"/>
+      </svg>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;font-family:var(--display)">${pct}%</div>
+    </div>
+    ${pct>=80?`<div class="quiz-xp-gain">+${total*40} XP gagnés !</div>`:''}
+    ${pct<60?`<div style="font-size:12px;color:var(--gold);margin-bottom:16px;text-align:center">Repassez ce quiz pour consolider vos connaissances.</div>`:''}
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="ouvrirModule(${phaseId},'${moduleId}')">← Retour</button>
+      <button class="btn btn-primary" onclick="ouvrirModule(${phaseId},'${moduleId}')">Continuer →</button>
+    </div>
+  </div>`;
+}
+
+function renderCompetences(){
+  const skills=[
+    {nom:"Électrotechnique",val:85},{nom:"Automatismes API",val:78},
+    {nom:"Mécanique",val:72},{nom:"AMDEC",val:45},
+    {nom:"Lean Maintenance",val:25},{nom:"RCM / Fiabilité",val:20},
+    {nom:"Industrie 4.0",val:15},{nom:"Management",val:30},
+  ];
+  return `
+  <div class="page-header">
+    <div class="page-title">Carte des compétences</div>
+    <div class="page-sub">Votre niveau actuel par domaine</div>
+  </div>
+  <div class="card">
+    <div class="section-label">Radar de compétences</div>
+    <div class="chart-wrap" style="height:220px"><canvas id="chartRadar"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="section-label">Détail par compétence</div>
+    ${skills.map(s=>`
+    <div class="skill-row">
+      <div class="skill-top">
+        <span class="skill-name">${s.nom}</span>
+        <span class="skill-pct">${s.val}%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${s.val}%;background:var(--blue)"></div></div>
+    </div>`).join('')}
+    <div style="margin-top:14px;padding:12px;background:rgba(240,160,32,0.06);border:1px solid rgba(240,160,32,0.18);border-radius:10px;font-size:11px;color:#f0c060;line-height:1.7">
+      💡 Points forts : Électrotechnique, API, Mécanique.<br>
+      Focus recommandé : AMDEC, RCM et Industrie 4.0 pour atteindre le niveau ingénieur.
+    </div>
+  </div>`;
+}
+
+function renderProfil(){
+  const g=gradeActuel();
+  return `
+  <div class="page-header">
+    <div class="page-title">Mon Profil</div>
+  </div>
+  <div class="card">
+    <div class="profile-header">
+      <div class="profile-avatar-big">DD</div>
+      <div>
+        <div style="font-family:var(--display);font-size:18px;font-weight:800;color:#fff">Dimitri Dalin</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">Toulouse, France</div>
+        <div style="font-size:12px;margin-top:4px;font-weight:700" style="color:${g.couleur}">${g.icon} ${g.nom}</div>
+      </div>
+    </div>
+    <div class="profile-stats">
+      <div class="profile-stat"><div class="profile-stat-val">13 ans</div><div class="profile-stat-label">Expérience</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">Airbus</div><div class="profile-stat-label">Employeur</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">${fmt(ETAT.xpTotal)}</div><div class="profile-stat-label">XP Total</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">${ETAT.serie}j</div><div class="profile-stat-label">Série actuelle</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-label">Progression des grades</div>
+    ${GRADES.map(gr=>`
+    <div class="grade-row">
+      <div class="grade-icon">${gr.icon}</div>
+      <div class="grade-info">
+        <div class="grade-name" style="color:${ETAT.xpTotal>=gr.xp?gr.couleur:'var(--muted2)'}">${gr.nom}</div>
+        <div class="grade-xp">${fmt(gr.xp)} XP requis</div>
+      </div>
+      ${ETAT.xpTotal>=gr.xp?'<div class="grade-check">✓</div>':'<div class="grade-dot">○</div>'}
+    </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="section-label">Objectif final</div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(59,130,246,0.05);border:1px solid rgba(59,130,246,0.15);border-radius:10px">
+      <span style="font-size:32px">📐</span>
+      <div>
+        <div style="font-family:var(--display);font-size:14px;font-weight:800;color:#fff">Ingénieur Méthodes Maintenance</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">Horizon 3-4 ans · Alternance</div>
+        <div style="font-size:11px;color:var(--blue);margin-top:2px">Secteur : Aéronautique / Industrie</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════════
+function render(html, initFn){
+  document.getElementById('content').innerHTML=html;
+  document.getElementById('content').scrollTop=0;
+  window.scrollTo(0,0);
+  if(initFn)setTimeout(initFn,50);
+  // FAB
+  const fab=document.getElementById('fab-tutor');
+  if(fab)fab.style.display='none';
+}
+
+function initChartSemaine(){
+  const ctx=document.getElementById('chartSemaine');
+  if(!ctx)return;
+  if(ETAT.chartInstance){ETAT.chartInstance.destroy();}
+  ETAT.chartInstance=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],
+      datasets:[{data:[120,80,200,160,140,60,0],backgroundColor:'rgba(59,130,246,0.7)',borderRadius:5,borderSkipped:false}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} XP`}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:10,family:'JetBrains Mono'}}},y:{display:false,grid:{display:false}}}}
+  });
+}
+
+function initChartRadar(){
+  const ctx=document.getElementById('chartRadar');
+  if(!ctx)return;
+  if(ETAT.chartInstance){ETAT.chartInstance.destroy();}
+  ETAT.chartInstance=new Chart(ctx,{
+    type:'radar',
+    data:{
+      labels:['Électro','API','Méca','AMDEC','Lean','RCM','Ind.4.0','Mgmt'],
+      datasets:[{data:[85,78,72,45,25,20,15,30],backgroundColor:'rgba(59,130,246,0.15)',borderColor:'#3b82f6',borderWidth:2,pointBackgroundColor:'#3b82f6',pointRadius:3}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{grid:{color:'rgba(255,255,255,0.05)'},angleLines:{color:'rgba(255,255,255,0.05)'},ticks:{display:false},pointLabels:{color:'#64748b',font:{size:10,family:'JetBrains Mono'}},min:0,max:100}}}
+  });
+}
+
+function naviguer(nav,btn){
+  ETAT.navActive=nav;
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.remove('active');
+    const dot=el.querySelector('.nav-dot');
+    if(dot)dot.remove();
+  });
+  if(btn){
+    btn.classList.add('active');
+    const dot=document.createElement('div');
+    dot.className='nav-dot';
+    btn.appendChild(dot);
+  }
+  switch(nav){
+    case'tableau': render(renderTableauBord(),initChartSemaine); break;
+    case'programme': render(renderProgramme()); break;
+    case'competences': render(renderCompetences(),initChartRadar); break;
+    case'profil': render(renderProfil()); break;
+  }
+}
+
+function naviguerProgramme(){
+  ETAT.navActive='programme';
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.remove('active');
+    const dot=el.querySelector('.nav-dot');
+    if(dot)dot.remove();
+    if(el.dataset.nav==='programme'){
+      el.classList.add('active');
+      const dot=document.createElement('div');
+      dot.className='nav-dot';
+      el.appendChild(dot);
+    }
+  });
+  render(renderProgramme());
+}
+
+function ouvrirPhase(id){
+  ETAT.phaseActive=id;
+  render(renderPhase(id));
+}
+
+function ouvrirModule(phaseId,moduleId){
+  ETAT.phaseActive=phaseId;
+  ETAT.moduleActif=moduleId;
+  render(renderModule(phaseId,moduleId));
+}
+
+function ouvrirLecon(phaseId,moduleId,leconId,type){
+  if(type==='quiz'){
+    const p=PHASES.find(x=>x.id===phaseId);
+    const m=p?.modules.find(x=>x.id===moduleId);
+    const qData=QUIZ[moduleId]||QUIZ['m1'];
+    ETAT.quizEtape=0;ETAT.quizScore=0;ETAT.quizRepondu=false;ETAT.quizSelectionne=null;
+    render(renderQuiz(phaseId,moduleId,qData));
+  } else {
+    ETAT.leconActive={phaseId,moduleId,leconId};
+    ETAT.pageLecon=0;
+    render(renderLecon(phaseId,moduleId,leconId));
+  }
+}
+
+function pageLecon(dir){
+  ETAT.pageLecon+=dir;
+  const {phaseId,moduleId,leconId}=ETAT.leconActive;
+  render(renderLecon(phaseId,moduleId,leconId));
+}
+
+function terminerLecon(phaseId,moduleId,leconId,xp){
+  ETAT.xpTotal+=xp;
+  document.getElementById('xp-display').textContent=fmt(ETAT.xpTotal);
+  ouvrirModule(phaseId,moduleId);
+}
+
+function repondreQuiz(choix,correct){
+  if(ETAT.quizRepondu)return;
+  ETAT.quizRepondu=true;
+  ETAT.quizSelectionne=choix;
+  if(choix===correct)ETAT.quizScore++;
+  const p=ETAT.phaseActive;
+  const m=ETAT.moduleActif;
+  const qData=QUIZ[m]||QUIZ['m1'];
+  render(renderQuiz(p,m,qData));
+}
+
+function quizSuivant(phaseId,moduleId,total){
+  if(ETAT.quizEtape+1>=total){
+    const xpGagne=ETAT.quizScore*40;
+    ETAT.xpTotal+=xpGagne;
+    document.getElementById('xp-display').textContent=fmt(ETAT.xpTotal);
+    render(renderResultatQuiz(phaseId,moduleId,ETAT.quizScore,total));
+  } else {
+    ETAT.quizEtape++;
+    ETAT.quizRepondu=false;
+    ETAT.quizSelectionne=null;
+    const qData=QUIZ[moduleId]||QUIZ['m1'];
+    render(renderQuiz(phaseId,moduleId,qData));
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// TUTEUR IA
+// ══════════════════════════════════════════════════════════════════
+const messagesIA=[
+  {role:"assistant",content:"Bonjour Dimitri ! Je suis votre tuteur IA en ingénierie de maintenance. Je peux vous aider à comprendre l'AMDEC, le RCM, l'électrotechnique, les variateurs, la GMAO ou tout autre sujet de votre formation. Quelle est votre question ?"}
+];
+
+function ouvrirTuteur(){
+  document.getElementById('tutor-overlay').style.display='flex';
+  renderMessages();
+  setTimeout(()=>document.getElementById('tutor-input')?.focus(),100);
+}
+
+function fermerTuteur(){
+  document.getElementById('tutor-overlay').style.display='none';
+}
+
+function renderMessages(){
+  const container=document.getElementById('tutor-messages');
+  container.innerHTML=messagesIA.map(m=>`
+    <div class="msg-${m.role==='user'?'user':'ai'}">
+      <div class="msg-bubble ${m.role==='user'?'user':'ai'}">${m.content.replace(/\n/g,'<br>')}</div>
+    </div>`).join('');
+  container.scrollTop=container.scrollHeight;
+}
+
+async function envoyerMessage(){
+  const input=document.getElementById('tutor-input');
+  const btn=document.getElementById('tutor-send');
+  const texte=input.value.trim();
+  if(!texte||btn.disabled)return;
+  input.value='';
+  btn.disabled=true;
+  messagesIA.push({role:'user',content:texte});
+  const container=document.getElementById('tutor-messages');
+  container.innerHTML+=`<div class="msg-user"><div class="msg-bubble user">${texte}</div></div>
+  <div class="msg-ai"><div class="msg-bubble ai"><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div></div>`;
+  container.scrollTop=container.scrollHeight;
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:800,
+        system:`Tu es un tuteur expert en ingénierie de maintenance industrielle pour une plateforme de formation premium.
+Ton étudiant est Dimitri, technicien de maintenance de 40 ans avec 13 ans d'expérience terrain en électrotechnique, maintenance industrielle, machines CNC, dépannage API, GMAO, et environnement industriel Airbus (Fives Maintenance, Toulouse).
+Il se forme pour devenir Ingénieur Méthodes Maintenance.
+Réponds en français, de manière concise, technique et pratique. Utilise des exemples industriels réels. Cite le contexte Airbus/aéronautique quand c'est pertinent.
+Garde les réponses sous 180 mots. Utilise des listes à puces pour les énumérations.
+Formule les réponses comme à un technicien expérimenté qui monte en compétences, pas à un débutant.`,
+        messages:messagesIA.map(m=>({role:m.role,content:m.content}))
+      })
+    });
+    const data=await res.json();
+    const reponse=data.content?.map(b=>b.text||'').join('')||'Erreur de traitement.';
+    messagesIA.push({role:'assistant',content:reponse});
+  } catch {
+    messagesIA.push({role:'assistant',content:'Erreur de connexion. Vérifiez votre connexion internet et réessayez.'});
+  }
+  btn.disabled=false;
+  renderMessages();
+  input.focus();
+}
+
+document.getElementById('tutor-input')?.addEventListener('keydown',e=>{if(e.key==='Enter')envoyerMessage();});
+document.getElementById('tutor-overlay')?.addEventListener('click',function(e){if(e.target===this)fermerTuteur();});
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+naviguer('tableau', document.querySelector('[data-nav="tableau"]'));
+</script>
+</body>
+</html>
